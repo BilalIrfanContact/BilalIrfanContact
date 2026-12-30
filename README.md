@@ -3,11 +3,11 @@
 <a href="https://www.bilalirfanportfolio.online"><img src="./assets/hero.svg" width="100%" alt="Bilal Irfan, Applied AI and Software Engineer. I build AI features, and the backend code that checks their work."></a>
 
 <p align="center">
-  <a href="https://www.bilalirfanportfolio.online">Portfolio</a> &nbsp;·&nbsp;
-  <a href="https://www.bilalirfanportfolio.online/BilalIrfan_Resume.pdf">Resume</a> &nbsp;·&nbsp;
-  <a href="https://www.linkedin.com/in/bilalirfancontact/">LinkedIn</a> &nbsp;·&nbsp;
-  <a href="https://x.com/biloo0_2">X</a> &nbsp;·&nbsp;
-  <a href="mailto:bilalirfancontact@gmail.com">Email</a>
+  <a href="https://www.bilalirfanportfolio.online"><img src="./assets/icon-portfolio.svg" height="16" align="absmiddle" alt="">Portfolio</a> &nbsp;·&nbsp;
+  <a href="https://www.bilalirfanportfolio.online/BilalIrfan_Resume.pdf"><img src="./assets/icon-resume.svg" height="16" align="absmiddle" alt="">Resume</a> &nbsp;·&nbsp;
+  <a href="https://www.linkedin.com/in/bilalirfancontact/"><img src="./assets/icon-linkedin.svg" height="16" align="absmiddle" alt="">LinkedIn</a> &nbsp;·&nbsp;
+  <a href="https://x.com/biloo0_2"><img src="./assets/icon-x.svg" height="16" align="absmiddle" alt="X: ">@biloo0_2</a> &nbsp;·&nbsp;
+  <a href="mailto:bilalirfancontact@gmail.com"><img src="./assets/icon-email.svg" height="16" align="absmiddle" alt="">Email</a>
 </p>
 
 I'm a software engineer in Karachi, working mostly on applied AI. I build LLM features and the backends behind them: retrieval over private documents, vision models that read scanned pages, speech models small enough to run on a phone, and the evaluation that tells me whether any of it actually works. Most of that is Python, with Rust, TypeScript or Kotlin when a project calls for it.

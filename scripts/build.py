@@ -236,9 +236,28 @@ def sea():
          ".star{animation:star 5s ease-in-out infinite}@keyframes star{50%{opacity:.25}}", fonts_used=())
 
 
+def link_icons():
+    """Icons for the contact links, in one gray that reads on both GitHub themes.
+
+    The space before the link's text is part of the image, so the link underline doesn't run under it."""
+    color = "#7d8590"
+    outlines = {
+        "portfolio": '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"/>',
+        "resume": '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5zM14 2v6h6M8 13h8M8 17h8"/>',
+        "linkedin": '<rect x="2" y="2" width="20" height="20" rx="4"/><path d="M7.5 11v6M7.5 7v.01M11.5 17v-6M11.5 13.5a2.5 2.5 0 0 1 5 0V17"/>',
+        "x": '<path d="M4 3h4.2L20 21h-4.2zM4.5 21l6.3-7M19.5 3l-6.3 7"/>',
+        "email": '<rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m2.5 7 9.5 6.5L21.5 7"/>',
+    }
+    for name, shape in outlines.items():
+        (OUT / f"icon-{name}.svg").write_text(
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 24" fill="none" stroke="{color}" stroke-width="2.2" '
+            f'stroke-linecap="round" stroke-linejoin="round">{shape}</svg>\n')
+
+
 hero()
 rag_bench()
 hex_android()
 sketchnote()
 askmydoc()
 sea()
+link_icons()

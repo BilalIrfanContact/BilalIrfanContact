@@ -1,53 +1,38 @@
-# Bilal Irfan
+<!-- The images are drawn by scripts/build.py. -->
 
-**Applied AI engineer.** I build LLM applications and measure whether they're right.
-
-[bilalirfanportfolio.online](https://www.bilalirfanportfolio.online)
-
-I build LLM systems you can check: answers that show their working, trace back to a source, and admit when there isn't one. I score them against a benchmark instead of trusting a demo. Python and TypeScript day to day, Rust when something has to be fast and local, Linux throughout.
-
-## Selected work
-
-### [AskMyDoc](https://github.com/BilalIrfanContact/AskMyDoc)
-
-Ask a company's 10-K a question and get an answer you can check. Calculations go through a calculator instead of the model, every number in the answer is checked against the filing, and anything it can't back up becomes "not in the document".
-
-On a held-out set of 34 questions, run once, it answered **21 of 26** answerable questions correctly and refused **8 of 8** that the filing doesn't answer.
-
-<img src="https://raw.githubusercontent.com/BilalIrfanContact/AskMyDoc/main/.github/readme/score-progress.svg" alt="Bar chart of working-set score as each change landed, rising from 5 of 41 correct to 29 of 41." width="720">
-
-[Website](https://askmydoc-drab.vercel.app) · [Repo](https://github.com/BilalIrfanContact/AskMyDoc)
-
-### [Sketchnote](https://github.com/BilalIrfanContact/sketchnote)
-
-Show your coding agent the problem instead of typing it out. Hit a hotkey, talk, and draw on your screen. One Ctrl+V pastes timestamped notes and an annotated contact sheet into Claude Code, Codex, or any chat box. It's a GNOME Shell extension with a Rust service behind it, and transcription runs locally with whisper.cpp. It installs with one command and ships as versioned releases.
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/BilalIrfanContact/sketchnote/main/docs/images/anatomy-light.png">
-  <img src="https://raw.githubusercontent.com/BilalIrfanContact/sketchnote/main/docs/images/anatomy-light.gif" alt="Sketchnote drawn as a film crew, with labels following a capture from the GNOME extension through recording and transcription to Ctrl+V." width="720">
-</picture>
-
-[Website](https://get.sketchnote.workers.dev) · [Repo](https://github.com/BilalIrfanContact/sketchnote)
-
-## Open source
-
-Merged a fix to [bulwark-mcp](https://github.com/churik5/bulwark-mcp/pull/7), a proxy that catches prompt injection before it reaches your AI agent: it now explains what's wrong when Ollama isn't running instead of failing opaquely.
-
-## Stack
+<a href="https://www.bilalirfanportfolio.online"><img src="./assets/hero.svg" width="100%" alt="Bilal Irfan, Applied AI and Software Engineer. I build AI features, and the backend code that checks their work."></a>
 
 <p align="center">
-  <img src="./Icons/stack/python.svg" alt="Python" title="Python" height="36">&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="./Icons/stack/typescript.svg" alt="TypeScript" title="TypeScript" height="36">&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="./Icons/stack/rust.svg" alt="Rust" title="Rust" height="36">&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="./Icons/stack/fastapi.svg" alt="FastAPI" title="FastAPI" height="36">&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="./Icons/stack/nextdotjs.svg" alt="Next.js" title="Next.js" height="36">&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="./Icons/stack/postgresql.svg" alt="PostgreSQL" title="PostgreSQL" height="36">&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="./Icons/stack/linux.svg" alt="Linux" title="Linux" height="36">&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="./Icons/stack/claude.svg" alt="Claude Code" title="Claude Code" height="36">
+  <a href="https://www.bilalirfanportfolio.online">Portfolio</a> &nbsp;·&nbsp;
+  <a href="https://www.bilalirfanportfolio.online/BilalIrfan_Resume.pdf">Resume</a> &nbsp;·&nbsp;
+  <a href="https://www.linkedin.com/in/bilalirfancontact/">LinkedIn</a> &nbsp;·&nbsp;
+  <a href="https://x.com/biloo0_2">X</a> &nbsp;·&nbsp;
+  <a href="mailto:bilalirfancontact@gmail.com">Email</a>
 </p>
 
-<p align="center">Retrieval and evals · tool calling · Supabase · GitHub Actions · Vercel</p>
+I'm a software engineer in Karachi with about two years of building Python backends, now focused on applied AI. At KNYSYS I've built LLM features that grade scanned exams and screen incoming email, more than 69,500 messages so far. Code checks what the model returns, and people review anything doubtful.
 
-## Contact
+### Projects
 
-[Email](mailto:bilalirfancontact@gmail.com) · [Portfolio](https://www.bilalirfanportfolio.online) · [LinkedIn](https://linkedin.com/in/bilalirfancontact) · [X](https://x.com/biloo0_2)
+<p align="center">
+  <a href="https://bilalirfancontact.github.io/rbac-rag-bench/"><img src="./assets/rbac-rag-bench.svg" width="50%" alt="RBAC RAG Bench: told to keep secrets, the AI leaked 22 of 125 times. Filtered by role first, it leaked none."></a><a href="https://github.com/BilalIrfanContact/hex/tree/feat/android-floating-hinglish/android"><img src="./assets/hex-android.svg" width="50%" alt="Hex for Android: offline dictation in Roman Urdu and English."></a>
+  <a href="https://get.sketchnote.workers.dev"><img src="./assets/sketchnote.svg" width="50%" alt="Sketchnote: talk and draw on your screen to brief a coding agent."></a><a href="https://askmydoc-drab.vercel.app"><img src="./assets/askmydoc.svg" width="50%" alt="AskMyDoc: answers from a 10-K, with every number checked."></a>
+</p>
+
+**RBAC RAG Bench** tests seven ways to search half a million company documents. Hybrid search got 27.4% of answers right, against 16.0% for vector search. Telling the model to keep secrets still leaked 22 of 125, so filter by role before you search. [Results](https://bilalirfancontact.github.io/rbac-rag-bench/) · [Code](https://github.com/BilalIrfanContact/rbac-rag-bench)
+
+**Hex for Android** is my fork of [Hex](https://github.com/anomalyco/hex), with a floating mic that works over any keyboard. I compared five speech models on a Pixel 7a, then added a small language detector that cut English word errors from 18.5% to 7.4%. [Download](https://github.com/BilalIrfanContact/hex/releases/latest) · [Code](https://github.com/BilalIrfanContact/hex/tree/feat/android-floating-hinglish/android)
+
+**Sketchnote** matches what you say to what you draw on your Linux screen, then pastes the notes and cropped pictures into a coding agent with one Ctrl+V. It's a Rust service and a GNOME Shell extension. [Website](https://get.sketchnote.workers.dev) · [Code](https://github.com/BilalIrfanContact/sketchnote)
+
+**AskMyDoc** answers questions about a company's 10-K and does the math with a calculator, not the model. On a test set I ran once, it got 21 of 26 answers right and refused all 8 questions the filing couldn't answer. [Try it](https://askmydoc-drab.vercel.app) · [Code](https://github.com/BilalIrfanContact/AskMyDoc)
+
+### Open source
+
+I've had fixes merged into [OpenClaw](https://github.com/openclaw/openclaw/pulls?q=is%3Apr+author%3ABilalIrfanContact+is%3Amerged), including one for [answered messages repeating in the model's context](https://github.com/openclaw/openclaw/pull/186081) and one for [MCP filters that silently hid tools](https://github.com/openclaw/openclaw/pull/186108). I've also had fixes merged into [T3 Code](https://github.com/pingdotgg/t3code/pulls?q=is%3Apr+author%3ABilalIrfanContact+is%3Amerged) and [Bulwark MCP](https://github.com/churik5/bulwark-mcp/pull/7).
+
+### Stack
+
+**AI** &nbsp; RAG, hybrid search, LLM evaluation, structured outputs, on-device inference, MCP<br>
+**Backend** &nbsp; Python, FastAPI, Django, Celery, Odoo, PostgreSQL, MongoDB, Redis, RabbitMQ<br>
+**Also** &nbsp; TypeScript, Rust, Kotlin, Docker, GCP, Linux

@@ -141,7 +141,7 @@ def tile(name, title, line, art, side, css=""):
 def rag_bench():
     """The opening of the results page, without its menu."""
     art = f'<rect width="1200" height="630" fill="#C93219"/><image x="83" y="44" width="1018" height="542" href="{embed("rbac-rag-bench-opening.webp")}"/>'
-    tile("rbac-rag-bench", "RBAC RAG Bench", "7 ways to search, 4 ways to keep secrets", art, "left")
+    tile("rbac-rag-bench", "RBAC RAG Bench", "7 retrieval techniques, 4 RBAC strategies", art, "left")
 
 
 def hex_android():

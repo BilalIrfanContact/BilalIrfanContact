@@ -5,6 +5,7 @@
 
     uv run scripts/build.py
 
+Images come in a dark and a light version; README.md picks one by the visitor's theme.
 Each SVG carries its own trimmed copy of Inter, because GitHub blocks images from
 loading fonts. Colors match bilalirfanportfolio.online.
 """
@@ -23,6 +24,14 @@ FONT_URL = "https://cdn.jsdelivr.net/npm/@fontsource/inter@5/files/inter-latin-{
 CARD, SURFACE, LINE, DIM = "#121212", "#1c1c1c", "#3a3a3a", "#2e2e2e"
 TEXT, MUTED = "#e8e8e8", "#9a9a9a"
 ACCENT, RED, GREEN = "#6b8cff", "#ef4444", "#22c55e"
+
+# What changes between the two versions of the banner and the card captions.
+THEMES = {
+    "dark": {"card": CARD, "strip": "#0a0a0a", "border": DIM, "text": TEXT, "muted": MUTED,
+             "waiting": "#4a4a4a", "good": ACCENT, "bad": RED, "gate": TEXT, "far": "#555"},
+    "light": {"card": "#f6f8fa", "strip": "#f6f8fa", "border": "#d1d9e0", "text": "#1a1a1a", "muted": "#59636e",
+              "waiting": "#b4bcc6", "good": "#2d5bff", "bad": "#e5383b", "gate": "#1a1a1a", "far": "#999"},
+}
 
 fonts = {w: urllib.request.urlopen(FONT_URL.format(w)).read() for w in (500, 600)}
 
@@ -73,8 +82,9 @@ def save(name: str, w: int, h: int, label: str, body: str, css: str = "", fonts_
     print(f"{name}.svg")
 
 
-def hero():
+def hero(theme: str):
     """Dots stream through a gate: sound ones come out blue, bad ones turn red and stop."""
+    t = THEMES[theme]
     step, cols, rows, gate = 30, 20, 11, 935
     period = step * cols
     rng = random.Random(4)
@@ -93,37 +103,39 @@ def hero():
 <clipPath id="before"><rect x="600" width="{gate - 600}" height="360"/></clipPath>
 <clipPath id="after"><rect x="{gate}" width="400" height="360"/></clipPath>
 <clipPath id="near"><rect x="{gate - 95}" width="95" height="360"/></clipPath>
-<linearGradient id="fade"><stop offset="0" stop-color="#000"/><stop offset=".35" stop-color="#fff"/><stop offset=".85" stop-color="#fff"/><stop offset="1" stop-color="#555"/></linearGradient>
+<linearGradient id="fade"><stop offset="0" stop-color="#000"/><stop offset=".35" stop-color="#fff"/><stop offset=".85" stop-color="#fff"/><stop offset="1" stop-color="{t["far"]}"/></linearGradient>
 <mask id="edges"><rect x="700" width="500" height="360" fill="url(#fade)"/></mask>
 <g id="good">{good}</g><g id="bad">{bad}</g></defs>
-<g clip-path="url(#card)"><rect width="1200" height="360" fill="{CARD}"/>
+<g clip-path="url(#card)"><rect width="1200" height="360" fill="{t["card"]}"/>
 <g mask="url(#edges)">
-<g clip-path="url(#before)" fill="#4a4a4a"><g class="flow"><use href="#good"/><use href="#bad"/></g></g>
-<g clip-path="url(#near)" fill="{RED}"><g class="flow"><use href="#bad"/></g></g>
-<g clip-path="url(#after)" fill="{ACCENT}"><g class="flow"><use href="#good"/></g></g>
+<g clip-path="url(#before)" fill="{t["waiting"]}"><g class="flow"><use href="#good"/><use href="#bad"/></g></g>
+<g clip-path="url(#near)" fill="{t["bad"]}"><g class="flow"><use href="#bad"/></g></g>
+<g clip-path="url(#after)" fill="{t["good"]}"><g class="flow"><use href="#good"/></g></g>
 </g>
-<rect x="{gate - 2}" width="4" height="360" fill="{TEXT}"/></g>
-<rect x="1" y="1" width="1198" height="358" rx="23" fill="none" stroke="{DIM}" stroke-width="2"/>"""
-    body += text(60, 118, "Bilal Irfan", 68, weight=600, extra='letter-spacing="-2"')
-    body += text(62, 162, "Applied AI &amp; Software Engineer", 27, MUTED)
-    body += text(62, 258, "I build AI features, and the", 35, extra='letter-spacing="-.5"')
-    body += text(62, 304, "backend code that checks their work.", 35, extra='letter-spacing="-.5"')
-    save("hero", 1200, 360, "Bilal Irfan, Applied AI and Software Engineer", body,
+<rect x="{gate - 2}" width="4" height="360" fill="{t["gate"]}"/></g>
+<rect x="1" y="1" width="1198" height="358" rx="23" fill="none" stroke="{t["border"]}" stroke-width="2"/>"""
+    body += text(60, 118, "Bilal Irfan", 68, t["text"], weight=600, extra='letter-spacing="-2"')
+    body += text(62, 162, "Applied AI &amp; Software Engineer", 27, t["muted"])
+    body += text(62, 258, "I build AI features, and the", 35, t["text"], extra='letter-spacing="-.5"')
+    body += text(62, 304, "backend code that checks their work.", 35, t["text"], extra='letter-spacing="-.5"')
+    save(f"hero-{theme}", 1200, 360, "Bilal Irfan, Applied AI and Software Engineer", body,
          f".flow{{animation:flow 28s linear infinite}}@keyframes flow{{to{{transform:translateX({period}px)}}}}")
 
 
 def tile(name, title, line, art, side, css=""):
     """A project card: a 1200x630 drawing with its name and one line underneath.
 
-    Cards sit in pairs, so each leaves a gap only on its inner edge and below."""
+    The drawing is the same on both themes and only the caption changes. Cards sit in
+    pairs, so each leaves a gap only on its inner edge and below."""
     x = 0 if side == "left" else 16
-    body = f"""<defs><clipPath id="card"><rect x="{x}" width="1184" height="830" rx="32"/></clipPath></defs>
+    for theme, t in THEMES.items():
+        body = f"""<defs><clipPath id="card"><rect x="{x}" width="1184" height="830" rx="32"/></clipPath></defs>
 <g clip-path="url(#card)"><rect width="1200" height="830" fill="{CARD}"/>{art}
-<rect y="630" width="1200" height="200" fill="#0a0a0a"/></g>
-<rect x="{x + 1.5}" y="1.5" width="1181" height="827" rx="31" fill="none" stroke="{DIM}" stroke-width="3"/>"""
-    body += text(x + 52, 718, title, 54, weight=600, extra='letter-spacing="-1"')
-    body += text(x + 52, 780, line, 38, MUTED)
-    save(name, 1200, 850, f"{title}: {line.replace('&', 'and')}", body, css)
+<rect y="630" width="1200" height="200" fill="{t["strip"]}"/></g>
+<rect x="{x + 1.5}" y="1.5" width="1181" height="827" rx="31" fill="none" stroke="{t["border"]}" stroke-width="3"/>"""
+        body += text(x + 52, 718, title, 54, t["text"], 600, extra='letter-spacing="-1"')
+        body += text(x + 52, 780, line, 38, t["muted"])
+        save(f"{name}-{theme}", 1200, 846, f"{title}: {line.replace('&', 'and')}", body, css)
 
 
 def rag_bench():
@@ -170,8 +182,15 @@ def askmydoc():
          ".tick{animation:tick 7s ease -2.6s infinite}@keyframes tick{0%,24%{opacity:0}30%,94%{opacity:1}to{opacity:0}}")
 
 
-def sea():
-    """Karachi's sea at night on a grid of dots, like an LED sign: everything moves one whole dot at a time."""
+def sea(theme: str):
+    """Karachi's sea on a grid of dots, like an LED sign: everything moves one whole dot at a time.
+
+    Night with a moon on the dark theme, day with a sun and clouds on the light one."""
+    night = theme == "dark"
+    c = {"bg": CARD, "grid": "#1b1b1b", "glow": "#34343a", "disc": "#f3ead7", "water": ["#222b4d", "#3a4f9e", ACCENT],
+         "shine": "#f3ead7", "sail": TEXT, "seam": "#bdbdbd", "wood": "#a8643a", "trim": "#e0a15f", "border": DIM} if night else {
+         "bg": "#e6f2fd", "grid": "#d3e5f6", "glow": "#fbd38a", "disc": "#f9a826", "water": ["#a9cdf5", "#6fa3f0", "#3f74ea"],
+         "shine": "#fff6d6", "sail": "#e2553d", "seam": "#bf3f2a", "wood": "#7a4526", "trim": "#b87840", "border": "#c5d9ec"}
     step, w, h, horizon = 10, 1200, 380, 25
     rng = random.Random(11)
 
@@ -188,15 +207,26 @@ def sea():
     open_sky = [(x, y) for x, y in sky if y < horizon - 3 and (x - mx) ** 2 + (y - my) ** 2 > 14 ** 2]
     stars = rng.sample(open_sky, 66)
 
-    body = dots(sky, "#1b1b1b", 3) + dots(glow, "#34343a", 4.5)
-    body += "".join(dots(stars[i::3], MUTED, 4.5, "star", f'style="animation-delay:-{i * 1.7}s"') for i in range(3))
-    body += dots([c for c in moon if c not in craters], "#f3ead7") + dots(craters, "#b9ae98", 5.5)
+    body = dots(sky, c["grid"], 3) + dots(glow, c["glow"], 4.5)
+    if night:
+        body += "".join(dots(stars[i::3], MUTED, 4.5, "star", f'style="animation-delay:-{i * 1.7}s"') for i in range(3))
+        body += dots([dot for dot in moon if dot not in craters], c["disc"]) + dots(craters, "#b9ae98", 5.5)
+    else:
+        # Each cloud is a few round puffs on a flat base: (left, right, base row), then the puffs.
+        clouds = []
+        for left, right, base, puffs in [(7, 22, 10, [(11, 8, 2), (15, 6, 3), (19, 8, 2)]),
+                                         (52, 64, 7, [(55, 5, 2), (59, 4, 2.6), (62, 5, 1.5)]),
+                                         (105, 118, 16, [(109, 14, 2), (112, 13, 2.6), (116, 14, 1.5)])]:
+            clouds += [(x, y) for x, y in sky if y <= base and (
+                (left + (y == base - 1) <= x <= right - (y == base - 1) and y >= base - 1)
+                or any((x - px) ** 2 + (y - py) ** 2 <= r * r + 1 for px, py, r in puffs))]
+        body += dots(clouds, "#ffffff", 8) + dots(moon, c["disc"])
 
     # Each row of water is a strip of dashes that repeats every card width, nearer rows longer and faster.
     cols = w // step
     for row in range(horizon, h // step):
         near = (row - horizon) / (h // step - horizon - 1)
-        tones: dict[str, list] = {"#222b4d": [], "#3a4f9e": [], ACCENT: []}
+        tones: dict[str, list] = {tone: [] for tone in c["water"]}
         x = 0
         while x < cols:
             length = min(rng.randint(2, 4 + round(near * 7)), cols - x)
@@ -206,14 +236,14 @@ def sea():
         strip = "".join(dots(cells, tone) for tone, cells in tones.items())
         body += f'<g class="water" style="animation-duration:{round(150 - near * 95)}s">{strip}</g>'
 
-    # Moonlight on the water, spreading as it comes closer.
+    # Light from the moon or sun on the water, spreading as it comes closer.
     light: list[list] = [[], [], []]
     for row in range(horizon, h // step):
         spread = 2 + (row - horizon) // 2
         for x in range(mx - spread, mx + spread + 1):
             if rng.random() < .5:
                 light[rng.randrange(3)].append((x, row))
-    body += "".join(dots(cells, "#f3ead7", 7, "star", f'style="animation-delay:-{i * 1.3}s"') for i, cells in enumerate(light))
+    body += "".join(dots(cells, c["shine"], 7, "star", f'style="animation-delay:-{i * 1.3}s"') for i, cells in enumerate(light))
 
     # The dhow: a lateen sail hung from a slanted yard, high at the stern and low at the bow.
     yard = [(round(8 + y * 1.17), y) for y in range(18)]
@@ -222,13 +252,14 @@ def sea():
     mast = [(15, y) for y in range(19, 22)]
     hull = [(x, y) for y, (a, b) in enumerate([(0, 2), (0, 28), (1, 26), (3, 24)], 21) for x in range(a, b + 1)] + [(28, 21), (29, 20), (30, 19)]
     trim = [(x, 22) for x in range(1, 28)]
-    boat = (dots(hull, CARD, 15) + dots([c for c in sail if c not in seam], TEXT) + dots(seam, "#bdbdbd")
-            + dots(yard + mast, "#a8643a") + dots(hull, "#a8643a") + dots(trim, "#e0a15f") + dots([(1, 19)], "#ffd27a", 9, "star"))
+    boat = (dots(hull, c["bg"], 15) + dots([dot for dot in sail if dot not in seam], c["sail"]) + dots(seam, c["seam"])
+            + dots(yard + mast, c["wood"]) + dots(hull, c["wood"]) + dots(trim, c["trim"])
+            + (dots([(1, 19)], "#ffd27a", 9, "star") if night else ""))
     body = f"""<defs><clipPath id="card"><rect width="{w}" height="{h}" rx="24"/></clipPath></defs>
-<g clip-path="url(#card)" fill="none"><rect width="{w}" height="{h}" fill="{CARD}"/>{body}
+<g clip-path="url(#card)" fill="none"><rect width="{w}" height="{h}" fill="{c["bg"]}"/>{body}
 <g transform="translate(270 20)"><g class="sail"><g class="bob">{boat}</g></g></g></g>
-<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="23" fill="none" stroke="{DIM}" stroke-width="2"/>"""
-    save("sea", w, h, "A dhow sailing past the moon at night, drawn in dots", body,
+<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="23" fill="none" stroke="{c["border"]}" stroke-width="2"/>"""
+    save(f"sea-{theme}", w, h, f"A dhow sailing past the {'moon at night' if night else 'sun'}, drawn in dots", body,
          f".water{{animation:water 90s steps({cols}) infinite}}@keyframes water{{to{{transform:translateX({w}px)}}}}"
          # The boat leaves on the right and comes back in on the left.
          ".sail{animation:sail 160s steps(156) -61s infinite}@keyframes sail{from{transform:translateX(-610px)}to{transform:translateX(950px)}}"
@@ -254,10 +285,11 @@ def link_icons():
             f'stroke-linecap="round" stroke-linejoin="round">{shape}</svg>\n')
 
 
-hero()
+for theme in THEMES:
+    hero(theme)
+    sea(theme)
 rag_bench()
 hex_android()
 sketchnote()
 askmydoc()
-sea()
 link_icons()

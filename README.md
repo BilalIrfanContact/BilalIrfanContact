@@ -15,7 +15,7 @@ I'm a software engineer in Karachi with about two years of building Python backe
 ### Projects
 
 <p align="center">
-  <a href="https://bilalirfancontact.github.io/rbac-rag-bench/"><img src="./assets/rbac-rag-bench.svg" width="50%" alt="RBAC RAG Bench: told to keep secrets, the AI leaked 22 of 125 times. Filtered by role first, it leaked none."></a><a href="https://github.com/BilalIrfanContact/hex/tree/feat/android-floating-hinglish/android"><img src="./assets/hex-android.svg" width="50%" alt="Hex for Android: offline dictation in Roman Urdu and English."></a>
+  <a href="https://bilalirfancontact.github.io/rbac-rag-bench/"><img src="./assets/rbac-rag-bench.svg" width="50%" alt="RBAC RAG Bench: can AI search 500K documents? Seven ways to search and four ways to keep secrets, tested."></a><a href="https://github.com/BilalIrfanContact/hex/tree/feat/android-floating-hinglish/android"><img src="./assets/hex-android.svg" width="50%" alt="Hex for Android: offline dictation in Roman Urdu and English."></a>
   <a href="https://get.sketchnote.workers.dev"><img src="./assets/sketchnote.svg" width="50%" alt="Sketchnote: say it once, paste it once. Talk and draw on your screen, and your coding agent gets the words and the pictures."></a><a href="https://askmydoc-drab.vercel.app"><img src="./assets/askmydoc.svg" width="50%" alt="AskMyDoc: answers from a 10-K, with every number checked."></a>
 </p>
 

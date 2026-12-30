@@ -56,6 +56,11 @@ def check(x, y, s, color, cls=""):
             f'stroke-width="{s * .17}" stroke-linecap="round" stroke-linejoin="round"/>')
 
 
+def embed(filename: str) -> str:
+    """A picture from scripts/ as a data URI, because an SVG image can't load other files."""
+    return "data:image/webp;base64," + base64.b64encode((Path(__file__).parent / filename).read_bytes()).decode()
+
+
 def save(name: str, w: int, h: int, label: str, body: str, css: str = ""):
     chars = "".join(sorted(set(body)))
     faces = "".join(font_face(weight, chars) for weight in fonts)
@@ -122,21 +127,9 @@ def tile(name, title, line, art, side, css=""):
 
 
 def rag_bench():
-    """125 forbidden questions, asked twice. A red bead is an answer that leaked."""
-    leaked = set(random.Random(9).sample(range(125), 22))
-
-    def beads(y, lit):
-        out = ""
-        for i in range(125):
-            on = i in lit
-            cls = ' class="leak"' if on else ""
-            out += f'<circle{cls} cx="{118 + i % 25 * 40}" cy="{y + i // 25 * 34}" r="12" fill="{RED if on else LINE}"/>'
-        return out
-
-    art = (text(106, 98, "Told to keep secrets", 42) + text(1090, 98, "22 leaks", 42, RED, 600, "end") + beads(142, leaked)
-           + text(106, 380, "Filtered by role first", 42) + text(1090, 380, "0 leaks", 42, ACCENT, 600, "end") + beads(424, set()))
-    tile("rbac-rag-bench", "RBAC RAG Bench", "Can AI search 500K files and keep secrets?", art, "left",
-         ".leak{animation:leak 7s ease -2.6s infinite}@keyframes leak{0%,8%{fill:#3a3a3a}22%,92%{fill:#ef4444}to{fill:#3a3a3a}}")
+    """The opening of the results page, without its menu."""
+    art = f'<rect width="1200" height="630" fill="#C93219"/><image x="83" y="44" width="1018" height="542" href="{embed("rbac-rag-bench-opening.webp")}"/>'
+    tile("rbac-rag-bench", "RBAC RAG Bench", "7 ways to search, 4 ways to keep secrets", art, "left")
 
 
 def hex_android():
@@ -157,9 +150,8 @@ def hex_android():
 
 
 def sketchnote():
-    """The social preview from get.sketchnote.workers.dev, embedded because images can't load other images."""
-    data = base64.b64encode((Path(__file__).parent / "sketchnote-preview.webp").read_bytes()).decode()
-    art = f'<rect width="1200" height="630" fill="#FEC919"/><image y="19" width="1184" height="592" href="data:image/webp;base64,{data}"/>'
+    """The social preview from get.sketchnote.workers.dev."""
+    art = f'<rect width="1200" height="630" fill="#FEC919"/><image y="19" width="1184" height="592" href="{embed("sketchnote-preview.webp")}"/>'
     tile("sketchnote", "Sketchnote", "Talk and draw to brief a coding agent", art, "left")
 
 

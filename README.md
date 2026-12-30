@@ -1,4 +1,4 @@
-<!-- The images are drawn by scripts/build.py. -->
+<!-- The images are drawn by scripts/build.py, and the snake is redrawn daily by .github/workflows/snake.yml. -->
 
 <a href="https://www.bilalirfanportfolio.online"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg"><img src="./assets/hero-light.svg" width="100%" alt="Bilal Irfan, Applied AI and Software Engineer. I build AI features, and the backend code that checks their work."></picture></a>
 
@@ -17,4 +17,4 @@ I'm a software engineer in Karachi, working mostly on applied AI. I build LLM fe
   <a href="https://get.sketchnote.workers.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sketchnote-dark.svg"><img src="./assets/sketchnote-light.svg" width="50%" alt="Sketchnote: say it once, paste it once. Talk and draw on your screen, and your coding agent gets the words and the pictures."></picture></a><a href="https://askmydoc-drab.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/askmydoc-dark.svg"><img src="./assets/askmydoc-light.svg" width="50%" alt="AskMyDoc: answers from a 10-K, with every number checked."></picture></a>
 </p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/snake-dark.svg"><img src="./assets/snake-light.svg" width="100%" alt="A snake eating its way through my GitHub contribution chart."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/BilalIrfanContact/BilalIrfanContact/snake/snake-dark.svg"><img src="https://raw.githubusercontent.com/BilalIrfanContact/BilalIrfanContact/snake/snake-light.svg" width="100%" alt="A snake eating its way through my GitHub contribution chart."></picture>

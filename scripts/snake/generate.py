@@ -10,9 +10,7 @@ no JS), so it renders anywhere GitHub shows an image. Stdlib only.
 Copied from https://github.com/dahan8473/snake-and-commits (v1, 4ec3eec, MIT, see LICENSE).
 The only change is the "dark" and "light" themes, which match the profile banner.
 
-To redraw both images:
-    python3 scripts/snake/generate.py --user BilalIrfanContact --frame --theme dark --output assets/snake-dark.svg
-    python3 scripts/snake/generate.py --user BilalIrfanContact --frame --theme light --output assets/snake-light.svg
+.github/workflows/snake.yml runs this once a day.
 
 Usage:
     python generate.py --user OCTOCAT --output dist/snake.svg

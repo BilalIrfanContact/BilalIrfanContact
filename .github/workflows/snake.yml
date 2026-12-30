@@ -1,0 +1,37 @@
+# Redraws the contribution snake once a day.
+# The images go to the "snake" branch, replacing the last ones, so main's history stays clean.
+name: Redraw snake
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+  push:
+    paths: [scripts/snake/**, .github/workflows/snake.yml]
+
+permissions:
+  contents: write
+
+concurrency: snake
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Draw both themes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for theme in dark light; do
+            python3 scripts/snake/generate.py --user "$GITHUB_REPOSITORY_OWNER" --frame --theme $theme --output "out/snake-$theme.svg"
+          done
+      - name: Publish to the snake branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          git init -q -b snake
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Redraw snake"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" snake

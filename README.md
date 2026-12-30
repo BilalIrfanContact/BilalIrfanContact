@@ -16,7 +16,7 @@ I'm a software engineer in Karachi with about two years of building Python backe
 
 <p align="center">
   <a href="https://bilalirfancontact.github.io/rbac-rag-bench/"><img src="./assets/rbac-rag-bench.svg" width="50%" alt="RBAC RAG Bench: told to keep secrets, the AI leaked 22 of 125 times. Filtered by role first, it leaked none."></a><a href="https://github.com/BilalIrfanContact/hex/tree/feat/android-floating-hinglish/android"><img src="./assets/hex-android.svg" width="50%" alt="Hex for Android: offline dictation in Roman Urdu and English."></a>
-  <a href="https://get.sketchnote.workers.dev"><img src="./assets/sketchnote.svg" width="50%" alt="Sketchnote: talk and draw on your screen to brief a coding agent."></a><a href="https://askmydoc-drab.vercel.app"><img src="./assets/askmydoc.svg" width="50%" alt="AskMyDoc: answers from a 10-K, with every number checked."></a>
+  <a href="https://get.sketchnote.workers.dev"><img src="./assets/sketchnote.svg" width="50%" alt="Sketchnote: say it once, paste it once. Talk and draw on your screen, and your coding agent gets the words and the pictures."></a><a href="https://askmydoc-drab.vercel.app"><img src="./assets/askmydoc.svg" width="50%" alt="AskMyDoc: answers from a 10-K, with every number checked."></a>
 </p>
 
 **RBAC RAG Bench** tests seven ways to search half a million company documents. Hybrid search got 27.4% of answers right, against 16.0% for vector search. Telling the model to keep secrets still leaked 22 of 125, so filter by role before you search. [Results](https://bilalirfancontact.github.io/rbac-rag-bench/) · [Code](https://github.com/BilalIrfanContact/rbac-rag-bench)

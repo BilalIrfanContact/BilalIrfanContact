@@ -29,7 +29,7 @@ fonts = {w: urllib.request.urlopen(FONT_URL.format(w)).read() for w in (500, 600
 
 def font_face(weight: int, chars: str) -> str:
     """Inter at one weight, cut down to the characters an image uses."""
-    font = TTFont(io.BytesIO(fonts[weight]))
+    font = TTFont(io.BytesIO(fonts[weight]), recalcTimestamp=False)
     options = subset.Options(flavor="woff2", layout_features=["kern", "calt", "ccmp"])
     subsetter = subset.Subsetter(options)
     subsetter.populate(text=chars)
@@ -157,18 +157,10 @@ def hex_android():
 
 
 def sketchnote():
-    """A mark on the screen and the note it becomes."""
-    art = (box(120, 70, 700, 420, 24) + "".join(f'<circle cx="{165 + i * 32}" cy="112" r="9" fill="{LINE}"/>' for i in range(3))
-           + f'<rect x="180" y="180" width="340" height="24" rx="12" fill="{DIM}"/><rect x="180" y="232" width="250" height="24" rx="12" fill="{DIM}"/>'
-           + f'<rect x="300" y="330" width="270" height="84" rx="16" fill="{TEXT}"/>' + text(435, 385, "Save", 40, CARD, 600, "middle")
-           + f'<path class="ink" pathLength="1" d="M330 306c120-48 300-30 304 64 4 88-190 116-300 82-104-32-96-118 40-156" fill="none" stroke="{RED}" stroke-width="10" stroke-linecap="round"/>'
-           + '<g class="note">' + box(560, 440, 540, 130, 22, CARD, ACCENT, 4)
-           + f'<circle cx="630" cy="505" r="32" fill="{RED}"/>' + text(630, 519, "1", 40, weight=600, anchor="middle")
-           + text(686, 519, "Nothing happens", 42) + "</g>")
-    tile("sketchnote", "Sketchnote", "Talk and draw to brief a coding agent", art, "left",
-         ".ink{stroke-dasharray:1;animation:ink 7s ease-in-out -2.6s infinite}"
-         "@keyframes ink{0%,6%{stroke-dashoffset:1;opacity:0}7%{opacity:1}24%,94%{stroke-dashoffset:0;opacity:1}to{stroke-dashoffset:0;opacity:0}}"
-         ".note{animation:note 7s ease -2.6s infinite}@keyframes note{0%,26%{opacity:0;transform:translateY(16px)}33%,94%{opacity:1;transform:none}to{opacity:0}}")
+    """The social preview from get.sketchnote.workers.dev, embedded because images can't load other images."""
+    data = base64.b64encode((Path(__file__).parent / "sketchnote-preview.webp").read_bytes()).decode()
+    art = f'<rect width="1200" height="630" fill="#FEC919"/><image y="19" width="1184" height="592" href="data:image/webp;base64,{data}"/>'
+    tile("sketchnote", "Sketchnote", "Talk and draw to brief a coding agent", art, "left")
 
 
 def askmydoc():

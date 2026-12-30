@@ -61,9 +61,9 @@ def embed(filename: str) -> str:
     return "data:image/webp;base64," + base64.b64encode((Path(__file__).parent / filename).read_bytes()).decode()
 
 
-def save(name: str, w: int, h: int, label: str, body: str, css: str = ""):
+def save(name: str, w: int, h: int, label: str, body: str, css: str = "", fonts_used=tuple(fonts)):
     chars = "".join(sorted(set(body)))
-    faces = "".join(font_face(weight, chars) for weight in fonts)
+    faces = "".join(font_face(weight, chars) for weight in fonts_used)
     # Without the animations every drawing rests in its finished state. The looping ones
     # start 2.6s in, so the first thing anyone sees is also the finished drawing.
     motion = f"@media (prefers-reduced-motion:no-preference){{{css}}}"
@@ -170,8 +170,75 @@ def askmydoc():
          ".tick{animation:tick 7s ease -2.6s infinite}@keyframes tick{0%,24%{opacity:0}30%,94%{opacity:1}to{opacity:0}}")
 
 
+def sea():
+    """Karachi's sea at night on a grid of dots, like an LED sign: everything moves one whole dot at a time."""
+    step, w, h, horizon = 10, 1200, 380, 25
+    rng = random.Random(11)
+
+    def dots(cells, color, size=7.0, cls="", extra=""):
+        # A zero-length line with round ends is a dot, and far shorter to write than a <circle>.
+        d = "".join(f"M{x * step + 5} {y * step + 5}h0" for x, y in cells)
+        return f'<path class="{cls}" d="{d}" stroke="{color}" stroke-width="{size}" stroke-linecap="round" {extra}/>'
+
+    sky = [(x, y) for y in range(horizon) for x in range(w // step)]
+    mx, my, radius = 92, 10, 6.6
+    moon = [(x, y) for x, y in sky if (x - mx) ** 2 + (y - my) ** 2 <= radius ** 2]
+    craters = [(x, y) for x, y in moon if (x - 90) ** 2 + (y - 8) ** 2 <= 2.5 or (x - 94) ** 2 + (y - 12) ** 2 <= 4.5 or (x, y) == (95, 7)]
+    glow = [(x, y) for x, y in sky if radius ** 2 < (x - mx) ** 2 + (y - my) ** 2 <= 11.5 ** 2 and (x + y) % 2 == 0]
+    open_sky = [(x, y) for x, y in sky if y < horizon - 3 and (x - mx) ** 2 + (y - my) ** 2 > 14 ** 2]
+    stars = rng.sample(open_sky, 66)
+
+    body = dots(sky, "#1b1b1b", 3) + dots(glow, "#34343a", 4.5)
+    body += "".join(dots(stars[i::3], MUTED, 4.5, "star", f'style="animation-delay:-{i * 1.7}s"') for i in range(3))
+    body += dots([c for c in moon if c not in craters], "#f3ead7") + dots(craters, "#b9ae98", 5.5)
+
+    # Each row of water is a strip of dashes that repeats every card width, nearer rows longer and faster.
+    cols = w // step
+    for row in range(horizon, h // step):
+        near = (row - horizon) / (h // step - horizon - 1)
+        tones: dict[str, list] = {"#222b4d": [], "#3a4f9e": [], ACCENT: []}
+        x = 0
+        while x < cols:
+            length = min(rng.randint(2, 4 + round(near * 7)), cols - x)
+            tone = rng.choices(list(tones), [5, 3, 1.6])[0]
+            tones[tone] += [(i + shift, row) for i in range(x, x + length) for shift in (-cols, 0)]
+            x += length
+        strip = "".join(dots(cells, tone) for tone, cells in tones.items())
+        body += f'<g class="water" style="animation-duration:{round(150 - near * 95)}s">{strip}</g>'
+
+    # Moonlight on the water, spreading as it comes closer.
+    light: list[list] = [[], [], []]
+    for row in range(horizon, h // step):
+        spread = 2 + (row - horizon) // 2
+        for x in range(mx - spread, mx + spread + 1):
+            if rng.random() < .5:
+                light[rng.randrange(3)].append((x, row))
+    body += "".join(dots(cells, "#f3ead7", 7, "star", f'style="animation-delay:-{i * 1.3}s"') for i, cells in enumerate(light))
+
+    # The dhow: a lateen sail hung from a slanted yard, high at the stern and low at the bow.
+    yard = [(round(8 + y * 1.17), y) for y in range(18)]
+    sail = [(x, y) for top, y in yard for x in range(round(8 - y * .12), top)] + [(x, 18) for x in range(7, 22)]
+    seam = [(x, y) for x, y in sail if x in (12, 18)]
+    mast = [(15, y) for y in range(19, 22)]
+    hull = [(x, y) for y, (a, b) in enumerate([(0, 2), (0, 28), (1, 26), (3, 24)], 21) for x in range(a, b + 1)] + [(28, 21), (29, 20), (30, 19)]
+    trim = [(x, 22) for x in range(1, 28)]
+    boat = (dots(hull, CARD, 15) + dots([c for c in sail if c not in seam], TEXT) + dots(seam, "#bdbdbd")
+            + dots(yard + mast, "#a8643a") + dots(hull, "#a8643a") + dots(trim, "#e0a15f") + dots([(1, 19)], "#ffd27a", 9, "star"))
+    body = f"""<defs><clipPath id="card"><rect width="{w}" height="{h}" rx="24"/></clipPath></defs>
+<g clip-path="url(#card)" fill="none"><rect width="{w}" height="{h}" fill="{CARD}"/>{body}
+<g transform="translate(270 20)"><g class="sail"><g class="bob">{boat}</g></g></g></g>
+<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="23" fill="none" stroke="{DIM}" stroke-width="2"/>"""
+    save("sea", w, h, "A dhow sailing past the moon at night, drawn in dots", body,
+         f".water{{animation:water 90s steps({cols}) infinite}}@keyframes water{{to{{transform:translateX({w}px)}}}}"
+         # The boat leaves on the right and comes back in on the left.
+         ".sail{animation:sail 160s steps(156) -61s infinite}@keyframes sail{from{transform:translateX(-610px)}to{transform:translateX(950px)}}"
+         ".bob{animation:bob 5s steps(1) infinite}@keyframes bob{50%{transform:translateY(10px)}}"
+         ".star{animation:star 5s ease-in-out infinite}@keyframes star{50%{opacity:.25}}", fonts_used=())
+
+
 hero()
 rag_bench()
 hex_android()
 sketchnote()
 askmydoc()
+sea()

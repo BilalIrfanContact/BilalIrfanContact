@@ -17,4 +17,6 @@ I'm a software engineer in Karachi, working mostly on applied AI. I build LLM fe
   <a href="https://get.sketchnote.workers.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sketchnote-dark.svg"><img src="./assets/sketchnote-light.svg" width="50%" alt="Sketchnote: say it once, paste it once. Talk and draw on your screen, and your coding agent gets the words and the pictures."></picture></a><a href="https://askmydoc-drab.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/askmydoc-dark.svg"><img src="./assets/askmydoc-light.svg" width="50%" alt="AskMyDoc: answers from a 10-K, with every number checked."></picture></a>
 </p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sea-dark.svg"><img src="./assets/sea-light.svg" width="100%" alt="A dhow sailing on the Arabian Sea, drawn in dots."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sea-dark.svg"><img src="./assets/sea-light.svg" width="100%" alt="A dhow sailing on the Arabian Sea, drawn in dots. The water is a chart of the last year of contributions."></picture>
+
+<p align="center"><sub>The water is my last year on GitHub. The busier the day, the stronger the color.</sub></p>

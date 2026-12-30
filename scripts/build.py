@@ -12,7 +12,9 @@ loading fonts. Colors match bilalirfanportfolio.online.
 import base64
 import io
 import random
+import re
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 from fontTools import subset
@@ -182,16 +184,37 @@ def askmydoc():
          ".tick{animation:tick 7s ease -2.6s infinite}@keyframes tick{0%,24%{opacity:0}30%,94%{opacity:1}to{opacity:0}}")
 
 
-def sea(theme: str):
-    """Karachi's sea on a grid of dots, like an LED sign: everything moves one whole dot at a time.
+def contribution_levels(user: str) -> dict[tuple[int, int], int]:
+    """The last year of public contributions as {(week, weekday): 0 to 4}, with weeks starting on Sunday.
+
+    Levels split the active days into four equal groups. GitHub's own levels are set by the
+    single busiest day, which leaves almost every other day looking the same."""
+    page = urllib.request.urlopen(f"https://github.com/users/{user}/contributions").read().decode()
+    dates = {re.search(r'id="([^"]+)"', cell)[1]: date.fromisoformat(re.search(r'data-date="([^"]+)"', cell)[1])
+             for cell in re.findall(r"<td[^>]*data-date[^>]*>", page)}
+    counts = {dates[day]: 0 if n == "No" else int(n.replace(",", ""))
+              for day, n in re.findall(r'<tool-tip[^>]*for="([^"]+)"[^>]*>\s*(No|[\d,]+) contribution', page)}
+    if len(counts) < 365:
+        raise SystemExit(f"Read only {len(counts)} days of contributions; GitHub's page may have changed.")
+    first = min(counts)
+    active = sorted(n for n in counts.values() if n)
+    offset = first.isoweekday() % 7
+    return {divmod((day - first).days + offset, 7): 1 + 4 * active.index(n) // len(active) if n else 0
+            for day, n in counts.items()}
+
+
+def sea(theme: str, levels: dict[tuple[int, int], int]):
+    """Karachi's sea on a grid of dots, like an LED sign. The water is the contribution chart.
+
+    Each day is a square of four dots, laid out like GitHub's chart, and a swell rolls across them.
 
     Night with a moon on the dark theme, day with a sun and clouds on the light one."""
     night = theme == "dark"
-    c = {"bg": CARD, "grid": "#1b1b1b", "glow": "#34343a", "disc": "#f3ead7", "water": ["#222b4d", "#3a4f9e", ACCENT],
-         "shine": "#f3ead7", "sail": TEXT, "seam": "#bdbdbd", "wood": "#a8643a", "trim": "#e0a15f", "border": DIM} if night else {
-         "bg": "#e6f2fd", "grid": "#d3e5f6", "glow": "#fbd38a", "disc": "#f9a826", "water": ["#a9cdf5", "#6fa3f0", "#3f74ea"],
-         "shine": "#fff6d6", "sail": "#e2553d", "seam": "#bf3f2a", "wood": "#7a4526", "trim": "#b87840", "border": "#c5d9ec"}
-    step, w, h, horizon = 10, 1200, 380, 25
+    c = {"bg": CARD, "grid": "#1b1b1b", "glow": "#34343a", "disc": "#f3ead7", "drift": "#28325c", "water": ["#1b2140", "#3d53a6", "#4d69c9", "#7b99ff", "#c6d2ff"],
+         "sail": TEXT, "seam": "#bdbdbd", "wood": "#a8643a", "trim": "#e0a15f", "border": DIM} if night else {
+         "bg": "#e6f2fd", "grid": "#d3e5f6", "glow": "#fbd38a", "disc": "#f9a826", "drift": "#b0d0f6", "water": ["#c9e0f9", "#85b1f3", "#5c93ee", "#2d63e2", "#1a3fa8"],
+         "sail": "#e2553d", "seam": "#bf3f2a", "wood": "#7a4526", "trim": "#b87840", "border": "#c5d9ec"}
+    step, w, h, horizon = 10, 1200, 390, 25
     rng = random.Random(11)
 
     def dots(cells, color, size=7.0, cls="", extra=""):
@@ -222,28 +245,28 @@ def sea(theme: str):
                 or any((x - px) ** 2 + (y - py) ** 2 <= r * r + 1 for px, py, r in puffs))]
         body += dots(clouds, "#ffffff", 8) + dots(moon, c["disc"])
 
-    # Each row of water is a strip of dashes that repeats every card width, nearer rows longer and faster.
-    cols = w // step
+    # Quiet water: faint dashes drifting over a flat tone, always dimmer than a day with contributions.
+    # Each row repeats every card width, and nearer rows run longer and faster.
+    cols, swell = w // step, 12
+    body += dots([(x, y) for y in range(horizon, h // step) for x in range(cols)], c["water"][0])
     for row in range(horizon, h // step):
         near = (row - horizon) / (h // step - horizon - 1)
-        tones: dict[str, list] = {tone: [] for tone in c["water"]}
-        x = 0
-        while x < cols:
-            length = min(rng.randint(2, 4 + round(near * 7)), cols - x)
-            tone = rng.choices(list(tones), [5, 3, 1.6])[0]
-            tones[tone] += [(i + shift, row) for i in range(x, x + length) for shift in (-cols, 0)]
-            x += length
-        strip = "".join(dots(cells, tone) for tone, cells in tones.items())
-        body += f'<g class="water" style="animation-duration:{round(150 - near * 95)}s">{strip}</g>'
+        dashes, x = [], rng.randint(0, 5)
+        while x < cols - 12:
+            length = rng.randint(3, 5 + round(near * 6))
+            dashes += [(i + shift, row) for i in range(x, x + length) for shift in (-cols, 0)]
+            x += length + rng.randint(4, 14)
+        body += f'<g class="drift" style="animation-duration:{round(150 - near * 80)}s">{dots(dashes, c["drift"])}</g>'
 
-    # Light from the moon or sun on the water, spreading as it comes closer.
-    light: list[list] = [[], [], []]
-    for row in range(horizon, h // step):
-        spread = 2 + (row - horizon) // 2
-        for x in range(mx - spread, mx + spread + 1):
-            if rng.random() < .5:
-                light[rng.randrange(3)].append((x, row))
-    body += "".join(dots(cells, c["shine"], 7, "star", f'style="animation-delay:-{i * 1.3}s"') for i, cells in enumerate(light))
+    # Days with contributions. Dots that brighten together share a path: one per tone and step of the swell.
+    left = (cols - 2 * (max(week for week, _ in levels) + 1)) // 2
+    water: dict[tuple[int, int], list] = {}
+    for y in range(horizon, h // step):
+        for x in range(cols):
+            if level := levels.get(((x - left) // 2, (y - horizon) // 2), 0):
+                water.setdefault((level, (x // 2 + (y - horizon) // 2 * 2) % swell), []).append((x, y))
+    for (level, phase), cells in sorted(water.items()):
+        body += dots(cells, c["water"][level], 7, "swell", f'style="animation-delay:{phase * 6 / swell - 6:.1f}s"')
 
     # The dhow: a lateen sail hung from a slanted yard, high at the stern and low at the bow.
     yard = [(round(8 + y * 1.17), y) for y in range(18)]
@@ -259,8 +282,9 @@ def sea(theme: str):
 <g clip-path="url(#card)" fill="none"><rect width="{w}" height="{h}" fill="{c["bg"]}"/>{body}
 <g transform="translate(270 20)"><g class="sail"><g class="bob">{boat}</g></g></g></g>
 <rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="23" fill="none" stroke="{c["border"]}" stroke-width="2"/>"""
-    save(f"sea-{theme}", w, h, f"A dhow sailing past the {'moon at night' if night else 'sun'}, drawn in dots", body,
-         f".water{{animation:water 90s steps({cols}) infinite}}@keyframes water{{to{{transform:translateX({w}px)}}}}"
+    save(f"sea-{theme}", w, h, f"A dhow sailing past the {'moon at night' if night else 'sun'}, drawn in dots, on a sea made from a year of contributions", body,
+         f".drift{{animation:drift 90s steps({cols}) infinite}}@keyframes drift{{to{{transform:translateX({w}px)}}}}"
+         ".swell{animation:swell 6s ease-in-out infinite}@keyframes swell{50%{opacity:.72}}"
          # The boat leaves on the right and comes back in on the left.
          ".sail{animation:sail 160s steps(156) -61s infinite}@keyframes sail{from{transform:translateX(-610px)}to{transform:translateX(950px)}}"
          ".bob{animation:bob 5s steps(1) infinite}@keyframes bob{50%{transform:translateY(10px)}}"
@@ -285,9 +309,10 @@ def link_icons():
             f'stroke-linecap="round" stroke-linejoin="round">{shape}</svg>\n')
 
 
+levels = contribution_levels("BilalIrfanContact")
 for theme in THEMES:
     hero(theme)
-    sea(theme)
+    sea(theme, levels)
 rag_bench()
 hex_android()
 sketchnote()
